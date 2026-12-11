@@ -18,6 +18,7 @@ yarn.lock
 
 # misc
 .DS_Store
+.idea
 *.pem
 
 # debug
@@ -36,3 +37,6 @@ yarn-error.log*
 
 # SWC
 .swc
+
+# typescript
+*.tsbuildinfo

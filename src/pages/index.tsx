@@ -1,8 +1,8 @@
 import type { ReactElement } from 'react'
 import Head from 'next/head'
 import Image from 'next/image'
-import Logo from '../assets/lbc-logo.webp'
-import styles from '../styles/Home.module.css'
+import Logo from '@/assets/lbc-logo.webp'
+import styles from '@/styles/Home.module.css'
 
 export default function Home(): ReactElement {
   const year = new Date().getFullYear()
