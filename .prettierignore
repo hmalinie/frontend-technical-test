@@ -1,0 +1,7 @@
+dist
+docs
+index.html
+public
+sketches
+src/server/db.json
+package-lock.json
