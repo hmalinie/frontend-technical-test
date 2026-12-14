@@ -1,71 +1,114 @@
-# Context :
+# Leboncoin messaging
 
-At leboncoin, our users can share messages about a transaction, or ask for informations about any products.
+## Features
 
-Your job is to create the interface to consult those messages.
-The interface needs to work on both desktop & mobile devices.
+- List conversations, with the interlocutor and the date of the last message
+- Open a conversation, kept in the URL so it survives a refresh
+- Read its messages, scrolled to the latest one
+- Send a message (`Enter` to send, `Shift+Enter` for a new line)
+- Delete a conversation
+- Loading, error (with retry link) and empty states
+- Desktop: list and conversation side by side. Mobile: one screen at a time
+- Keyboard navigation and screen reader support
 
-In addition to your code, a README explaining your thought process and your choices would be appreciated.
+## Setup
 
-# Exercise :
+Tested with Node.js 22.14.0.
 
-- Display a list of all the conversations
-- Allow the user to select a conversation
-  - Inside the conversation, there is a list of all the messages between these two users.
-  - As a user, you can type and send new messages in this conversation
+```bash
+nvm use
+npm install
+```
 
-**As your application can be used by millions of users, make sure to provide some robust safety guards.**
+Start the mock API on [http://localhost:3005](http://localhost:3005):
 
-### Sketches :
+```bash
+npm run start-server
+```
 
-Obvisouly, it is up to you to make something nice and pretty, you are free to design it the way you like. The sketches are here to give you an idea on how it should look.
+In another terminal, start the app on [http://localhost:3000](http://localhost:3000):
 
-<details>
-  <summary>Click to see the sketches</summary>
+```bash
+npm run dev
+```
 
-Mobile list :
+### Checks
 
-![](./sketches/list-mobile.jpg)
+```bash
+npm test
+npm run lint
+npm run format
+```
 
-Desktop list :
+## Technical choices
 
-![](./sketches/list-desktop.jpg)
+### Stack
 
-Mobile conversation :
+I kept the provided stack (Next.js pages router, TypeScript, Jest) and only added:
 
-![](./sketches/conv-mobile.jpg)
+- Sass for SCSS modules
+- Prettier
+- `lucide-react` for icons
 
-Desktop conversation :
+No UI library since the interface is small enough to be styled by hand.
 
-![](./sketches/conv-desktop.jpg)
+Hooks, utils and components are unit tested with Jest and Testing Library.
 
-</details>
+### Architecture
 
-### API :
+The code is split into three layers:
 
-You can find the API swagger file in `docs/api-swagger.yaml`.
+- `services/`: one function per API endpoint, built on a small `fetch` wrapper (`utils/api.ts`) that throws on HTTP errors.
+- `hooks/`: custom hooks to implement data fetching and mutations (e.g. `useMessages`) and reusable behaviors (e.g. `useFocusTrap`).
+- `components/`: UI components. `Messaging` is the top component: it loads the conversations, keeps the selected one in the URL and displays the list next to the selected conversation.
 
-For a better readibility, you can view it on [https://leboncoin.tech/frontend-technical-test/](https://leboncoin.tech/frontend-technical-test/).
+Each component lives in its own folder with its styles and tests.
 
----
+### Data fetching
 
-## Bonus 1 :
+I'm new to React, so I chose to build data fetching with React's basic building blocks (`useState`, `useEffect`) rather than adding a library. On a real project, I would probably have used a library like TanStack Query, which handles caching, retries and race conditions out of the box. My hooks return the same kind of values (`data`, `isLoading`, `error`, `refetch`), so switching to it shouldn't be too difficult.
 
-We provide some conversation samples, but can you improve the app so the user can now create new conversations ?
+- Responses arriving after the component moved on (another conversation selected, unmount) are ignored.
+- The loader is only shown on the first load: a refetch keeps the current data on screen.
+- Messages are cached per conversation: reopening a conversation shows it instantly, then updates it.
+- Errors are caught everywhere: the UI shows a retry link, empty input is rejected, and a message can't be sent twice.
+- I modified the mock server middleware (`src/server/middleware/conversations.js`) so that `DELETE /conversation/:id` works.
 
-## Bonus 2 :
+## Accessibility
 
-Our infrastructure is a bit shaky.. Sometimes the servers are crashing. “It’s not you, it’s me”, but maybe you can display something nice to warn the user and handle it gracefully.
+After a few attempts, I decided to handle the open conversation like a modal dialog: the focus moves into it when it opens, stays inside it, and goes back to the list when it closes. This way, keyboard users never have to tab through the whole conversation list to reach the message field.
 
-## Do you want to make the app even better ?
+### Keyboard
 
-Feel free to make as many improvements as you like.
-We love creativity and technical challenges.
+- The whole app can be used with the keyboard: every action is a native `button`, with a visible focus outline.
+- In the conversation list, `↑` and `↓` move to the previous or next conversation, as a shortcut to `Tab`.
+- Opening a conversation moves the focus to its close button, so the message field is only two `Tab` away, even with a long list.
+- While a conversation is open, the focus stays inside it, and `Escape` closes it.
+- Closing a conversation brings the focus back to it in the list.
 
-If you are out of ideas, here are some thoughts :
+### Screen readers
 
-- As we want to reach our users anywhere, we need to make sure the app is performing well. What can you do to make it really fast ?
+- The list is a `nav` landmark and the open conversation a `section` named after the interlocutor, so screen reader users can jump between them.
+- Icon-only buttons have an `aria-label`, and errors use `role="alert"` so they are announced.
+- The selected conversation is marked with `aria-current`.
 
-- Our goal is to support everybody in the country, including people with disabilities. As a good citizen and a good developer, can you make sure the app is accessible for everyone ?
+### Visual
 
-- We all love to relax after a hard day’s work. It would be a shame if we didn’t feel confident enough about the upcoming automatic deployment. Are you sure everything has been tested thoroughly ?
+- Colors have enough contrast.
+- Icon buttons are wide enough to be easily clicked.
+
+## What could be improved
+
+- Create a new conversation
+- Better handling of server crashes, e.g. automatic retries, which TanStack Query provides out of the box
+- Show a sent message instantly with a "Sending…" status: it currently appears once the messages are reloaded. TanStack Query would also help here
+- Real-time updates of the conversations and messages with a WebSocket server: the interlocutor's new messages currently only appear after a refresh or a reopen
+- Pagination (lazy loading) of the conversation list
+- Search in conversations and/or messages
+- Confirmation before deleting a conversation
+- End-to-end tests
+- Storybook to document the components and their states
+
+## Use of AI
+
+I used Claude Code as a pair programmer, especially to learn React patterns. I made the design and UX decisions, reviewed and approved every change on every file, wrote parts of the code myself and tested everything manually in the browser. I understand all of the code and can explain any part of it.
