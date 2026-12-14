@@ -1,0 +1,17 @@
+@use '@/styles/breakpoints' as *;
+
+.empty {
+  padding: 64px 24px;
+  text-align: center;
+  color: #767676;
+}
+
+.list {
+  height: 100%;
+  overflow: auto;
+
+  @include md {
+    border: solid #eee;
+    border-width: 0 1px;
+  }
+}

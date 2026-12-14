@@ -1,0 +1,33 @@
+.form {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.textarea {
+  flex: 1;
+  min-width: 0;
+  max-height: 160px;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  overflow-y: auto;
+  resize: none;
+}
+
+.button {
+  flex-shrink: 0;
+  padding: 11px;
+  border-radius: 50%;
+  background: #ec5a13;
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: #ef6b26;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}

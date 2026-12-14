@@ -14,5 +14,13 @@ module.exports = (req, res, next) => {
     return
   }
 
+  const id = req.query?.id
+  if (req.method === 'DELETE' && id) {
+    if (req.path === '/conversations') {
+      db.conversations = db.conversations.filter((conv) => conv.id != id)
+    }
+    req.url = `${req.path}/${id}`
+  }
+
   next()
 }
