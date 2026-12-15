@@ -8,7 +8,7 @@ function Trap({ isEnabled }: { isEnabled?: () => boolean }) {
 
   return (
     <>
-      <div ref={containerRef}>
+      <div ref={containerRef} tabIndex={-1} data-testid="container">
         <button>Premier</button>
         <button>Milieu</button>
         <button>Dernier</button>
@@ -36,6 +36,16 @@ describe('useFocusTrap', () => {
     first.focus()
 
     fireEvent.keyDown(first, { key: 'Tab', shiftKey: true })
+
+    expect(screen.getByRole('button', { name: 'Dernier' })).toHaveFocus()
+  })
+
+  it('should move the focus from the container itself to the last focusable element on Shift+Tab', () => {
+    render(<Trap />)
+    const container = screen.getByTestId('container')
+    container.focus()
+
+    fireEvent.keyDown(container, { key: 'Tab', shiftKey: true })
 
     expect(screen.getByRole('button', { name: 'Dernier' })).toHaveFocus()
   })

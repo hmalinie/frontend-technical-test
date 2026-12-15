@@ -6,7 +6,6 @@ import type { ParsedUrlQuery } from 'querystring'
 import type { User } from '@/types/user'
 import styles from './Messaging.module.scss'
 import { useConversations } from '@/hooks/useConversations'
-import { useDeleteConversation } from '@/hooks/useDeleteConversation'
 import type { Conversation } from '@/types/conversation'
 import ConversationList from '@/components/ConversationList/ConversationList'
 import ConversationDetail from '@/components/ConversationDetail/ConversationDetail'
@@ -32,7 +31,6 @@ function omitConversation(query: ParsedUrlQuery): ParsedUrlQuery {
 
 export default function Messaging({ userId }: Props): ReactElement {
   const { data: conversations, isLoading, error, refetch } = useConversations(userId)
-  const { deleteConversation, isPending: isDeleting } = useDeleteConversation()
   const router = useRouter()
   const selectedConversationId = parseConversationId(router.query.conversation)
 
@@ -55,11 +53,6 @@ export default function Messaging({ userId }: Props): ReactElement {
 
   function closeConversation() {
     router.push({ query: omitConversation(router.query) }, undefined, { shallow: true })
-  }
-
-  async function handleDelete(conversationId: Conversation['id']) {
-    const isDeleted = await deleteConversation(conversationId)
-    if (isDeleted) refetch()
   }
 
   return (
@@ -85,9 +78,8 @@ export default function Messaging({ userId }: Props): ReactElement {
               conversations={conversations}
               userId={userId}
               selectedConversationId={selectedConversationId}
-              isDeleting={isDeleting}
               onSelect={selectConversation}
-              onDelete={handleDelete}
+              onDeleted={refetch}
             />
           </nav>
           <div className={styles.detail}>

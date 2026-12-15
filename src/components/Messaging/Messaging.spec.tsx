@@ -139,7 +139,7 @@ describe('Messaging', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('should delete a conversation then reload the list without the loader', async () => {
+  it('should delete a conversation once confirmed then reload the list without the loader', async () => {
     mockQuery({})
     jest.mocked(deleteConversation).mockResolvedValue(undefined)
     render(<Messaging userId={1} />)
@@ -147,12 +147,15 @@ describe('Messaging', () => {
     jest.mocked(getConversations).mockResolvedValue([conversations[1]])
 
     fireEvent.click(screen.getByRole('button', { name: 'Supprimer la conversation avec Jeremie' }))
+    expect(deleteConversation).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Valider' }))
 
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: /^Jeremie/ })).not.toBeInTheDocument(),
     )
     expect(deleteConversation).toHaveBeenCalledWith(1)
-    expect(screen.getByRole('button', { name: /^Patrick/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Patrick/ })).toHaveFocus()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 })

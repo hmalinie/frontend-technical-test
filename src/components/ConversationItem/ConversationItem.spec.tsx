@@ -13,21 +13,20 @@ const conversation: Conversation = {
 
 function renderItem(props: Partial<Parameters<typeof ConversationItem>[0]> = {}) {
   const onSelect = jest.fn()
-  const onDelete = jest.fn()
+  const onDeleteClick = jest.fn()
   const { container } = render(
     <ConversationItem
       conversation={conversation}
       userId={1}
       isSelected={false}
-      isDeleting={false}
       onSelect={onSelect}
-      onDelete={onDelete}
+      onDeleteClick={onDeleteClick}
       {...props}
     />,
   )
   return {
     onSelect,
-    onDelete,
+    onDeleteClick,
     item: container.firstChild as HTMLElement,
     selectButton: screen.getByRole('button', { name: /^Jeremie/ }),
     deleteButton: screen.getByRole('button', { name: 'Supprimer la conversation avec Jeremie' }),
@@ -48,9 +47,8 @@ describe('ConversationItem', () => {
         conversation={conversation}
         userId={2}
         isSelected={false}
-        isDeleting={false}
         onSelect={jest.fn()}
-        onDelete={jest.fn()}
+        onDeleteClick={jest.fn()}
       />,
     )
 
@@ -88,18 +86,12 @@ describe('ConversationItem', () => {
     expect(onSelect).not.toHaveBeenCalled()
   })
 
-  it('should call onDelete without selecting when clicking the delete button', () => {
-    const { onSelect, onDelete, deleteButton } = renderItem()
+  it('should call onDeleteClick without selecting when clicking the delete button', () => {
+    const { onSelect, onDeleteClick, deleteButton } = renderItem()
 
     fireEvent.click(deleteButton)
 
-    expect(onDelete).toHaveBeenCalledWith(1)
+    expect(onDeleteClick).toHaveBeenCalledWith(1)
     expect(onSelect).not.toHaveBeenCalled()
-  })
-
-  it('should disable the delete button while a conversation is being deleted', () => {
-    const { deleteButton } = renderItem({ isDeleting: true })
-
-    expect(deleteButton).toBeDisabled()
   })
 })

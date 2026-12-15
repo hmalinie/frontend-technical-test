@@ -6,7 +6,7 @@
 - Open a conversation, kept in the URL so it survives a refresh
 - Read its messages, scrolled to the latest one
 - Send a message (`Enter` to send, `Shift+Enter` for a new line)
-- Delete a conversation
+- Delete a conversation, after confirmation
 - Loading, error (with retry link) and empty states
 - Desktop: list and conversation side by side. Mobile: one screen at a time
 - Keyboard navigation and screen reader support
@@ -105,7 +105,6 @@ After a few attempts, I decided to handle the open conversation like a modal dia
 - Real-time updates of the conversations and messages with a WebSocket server: the interlocutor's new messages currently only appear after a refresh or a reopen
 - Pagination (lazy loading) of the conversation list
 - Search in conversations and/or messages
-- Confirmation before deleting a conversation
 - End-to-end tests
 - Storybook to document the components and their states
 

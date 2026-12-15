@@ -10,20 +10,18 @@ type Props = {
   conversation: Conversation
   userId: User['id']
   isSelected: boolean
-  isDeleting: boolean
   selectButtonRef?: Ref<HTMLButtonElement>
   onSelect: (conversationId: Conversation['id']) => void
-  onDelete: (conversationId: Conversation['id']) => void
+  onDeleteClick: (conversationId: Conversation['id']) => void
 }
 
 export default function ConversationItem({
   conversation,
   userId,
   isSelected,
-  isDeleting,
   selectButtonRef,
   onSelect,
-  onDelete,
+  onDeleteClick,
 }: Props): ReactElement {
   const nickname = getInterlocutorNickname(conversation, userId)
 
@@ -50,8 +48,7 @@ export default function ConversationItem({
         type="button"
         className={styles.deleteButton}
         aria-label={`Supprimer la conversation avec ${nickname}`}
-        disabled={isDeleting}
-        onClick={() => onDelete(conversation.id)}
+        onClick={() => onDeleteClick(conversation.id)}
       >
         <Trash2 size={16} aria-hidden />
       </button>

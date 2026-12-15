@@ -51,27 +51,23 @@
 
 .deleteButton {
   flex-shrink: 0;
-  display: none;
+  display: flex;
   padding: 10px;
   margin-right: 6px;
   border-radius: 50%;
   color: #666;
+  opacity: 0;
 
   .item:hover &,
   .item:focus-within & {
-    display: flex;
+    opacity: 1;
   }
 
   @media (hover: none) {
-    display: flex;
+    opacity: 1;
   }
 
-  &:hover:not(:disabled) {
+  &:hover {
     color: #ec5a13;
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: default;
   }
 }

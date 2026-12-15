@@ -27,9 +27,8 @@ function renderList(props: Partial<Parameters<typeof ConversationList>[0]> = {})
       conversations={conversations}
       userId={1}
       selectedConversationId={null}
-      isDeleting={false}
       onSelect={jest.fn()}
-      onDelete={jest.fn()}
+      onDeleted={jest.fn()}
       {...props}
     />,
   )
@@ -111,9 +110,8 @@ describe('ConversationList', () => {
     const props = {
       conversations,
       userId: 1,
-      isDeleting: false,
       onSelect: jest.fn(),
-      onDelete: jest.fn(),
+      onDeleted: jest.fn(),
     }
     const { rerender } = render(<ConversationList {...props} selectedConversationId={2} />)
 
@@ -126,14 +124,30 @@ describe('ConversationList', () => {
     const props = {
       conversations,
       userId: 1,
-      isDeleting: false,
       onSelect: jest.fn(),
-      onDelete: jest.fn(),
+      onDeleted: jest.fn(),
     }
     const { rerender } = render(<ConversationList {...props} selectedConversationId={2} />)
 
     rerender(<ConversationList {...props} selectedConversationId={1} />)
 
     expect(document.body).toHaveFocus()
+  })
+
+  it('should open the confirmation modal of the clicked conversation and close it on cancel', () => {
+    const onDeleted = jest.fn()
+    renderList({ onDeleted })
+    const deletePatrick = screen.getByRole('button', {
+      name: 'Supprimer la conversation avec Patrick',
+    })
+    deletePatrick.focus()
+
+    fireEvent.click(deletePatrick)
+    expect(screen.getByRole('dialog')).toHaveTextContent('Patrick')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(deletePatrick).toHaveFocus()
+    expect(onDeleted).not.toHaveBeenCalled()
   })
 })
