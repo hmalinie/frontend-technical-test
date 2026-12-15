@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
-import { clearMessagesCache, useMessages } from '@/hooks/useMessages'
+import { clearMessagesCache, removeCachedMessages, useMessages } from '@/hooks/useMessages'
 import { getMessages } from '@/services/messages'
 import type { Message } from '@/types/message'
 
@@ -110,6 +110,20 @@ describe('useMessages', () => {
     act(() => resolveSecond([...firstMessages, newMessage]))
 
     await waitFor(() => expect(result.current.data).toEqual([...firstMessages, newMessage]))
+  })
+
+  it('should load the messages again once they are removed from the cache', async () => {
+    jest.mocked(getMessages).mockResolvedValueOnce(firstMessages).mockResolvedValueOnce([])
+    const first = renderHook(() => useMessages(1))
+    await waitFor(() => expect(first.result.current.data).toEqual(firstMessages))
+    first.unmount()
+
+    removeCachedMessages(1)
+    const { result } = renderHook(() => useMessages(1))
+
+    expect(result.current.isLoading).toBe(true)
+    expect(result.current.data).toEqual([])
+    await waitFor(() => expect(result.current.isLoading).toBe(false))
   })
 
   it('should go back to loading on refetch after a failed first load', async () => {

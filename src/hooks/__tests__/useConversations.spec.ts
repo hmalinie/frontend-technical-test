@@ -50,10 +50,44 @@ describe('useConversations', () => {
     const { result } = renderHook(() => useConversations(1))
     await waitFor(() => expect(result.current.isLoading).toBe(false))
 
-    act(() => result.current.refetch())
+    act(() => {
+      result.current.refetch()
+    })
 
     expect(result.current.isLoading).toBe(false)
     await waitFor(() => expect(result.current.data).toEqual(updatedConversations))
+  })
+
+  it('should have the updated conversations once refetch is resolved', async () => {
+    const updatedConversations = [{ ...conversations[0], lastMessageTimestamp: 1625637900 }]
+    jest
+      .mocked(getConversations)
+      .mockResolvedValueOnce(conversations)
+      .mockResolvedValueOnce(updatedConversations)
+    const { result } = renderHook(() => useConversations(1))
+    await waitFor(() => expect(result.current.isLoading).toBe(false))
+
+    await act(() => result.current.refetch())
+
+    expect(result.current.data).toEqual(updatedConversations)
+  })
+
+  it('should ignore the response of a previous user', async () => {
+    const otherConversations = [{ ...conversations[0], id: 2, senderId: 3 }]
+    let resolveFirst: (conversations: Conversation[]) => void = () => {}
+    jest
+      .mocked(getConversations)
+      .mockReturnValueOnce(new Promise((resolve) => (resolveFirst = resolve)))
+      .mockResolvedValueOnce(otherConversations)
+    const { result, rerender } = renderHook(({ userId }) => useConversations(userId), {
+      initialProps: { userId: 1 },
+    })
+    rerender({ userId: 3 })
+    await waitFor(() => expect(result.current.data).toEqual(otherConversations))
+
+    await act(async () => resolveFirst(conversations))
+
+    expect(result.current.data).toEqual(otherConversations)
   })
 
   it('should reload the conversations and clear the error on refetch', async () => {
@@ -62,7 +96,9 @@ describe('useConversations', () => {
     const { result } = renderHook(() => useConversations(1))
     await waitFor(() => expect(result.current.error).not.toBeNull())
 
-    act(() => result.current.refetch())
+    act(() => {
+      result.current.refetch()
+    })
 
     expect(result.current.isLoading).toBe(true)
     await waitFor(() => expect(result.current.isLoading).toBe(false))

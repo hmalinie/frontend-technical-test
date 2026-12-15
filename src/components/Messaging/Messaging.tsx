@@ -1,7 +1,7 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import type { ReactElement } from 'react'
 import { useRouter } from 'next/router'
-import { MessagesSquare } from 'lucide-react'
+import { MessagesSquare, SquarePen } from 'lucide-react'
 import type { ParsedUrlQuery } from 'querystring'
 import type { User } from '@/types/user'
 import styles from './Messaging.module.scss'
@@ -9,6 +9,7 @@ import { useConversations } from '@/hooks/useConversations'
 import type { Conversation } from '@/types/conversation'
 import ConversationList from '@/components/ConversationList/ConversationList'
 import ConversationDetail from '@/components/ConversationDetail/ConversationDetail'
+import OpenConversationModal from '@/components/OpenConversationModal/OpenConversationModal'
 import Loader from '@/components/Loader/Loader'
 import ErrorMessage from '@/components/ErrorMessage/ErrorMessage'
 
@@ -31,6 +32,7 @@ function omitConversation(query: ParsedUrlQuery): ParsedUrlQuery {
 
 export default function Messaging({ userId }: Props): ReactElement {
   const { data: conversations, isLoading, error, refetch } = useConversations(userId)
+  const [isOpenModalVisible, setIsOpenModalVisible] = useState(false)
   const router = useRouter()
   const selectedConversationId = parseConversationId(router.query.conversation)
 
@@ -49,6 +51,13 @@ export default function Messaging({ userId }: Props): ReactElement {
     router.push({ query: { ...router.query, conversation: conversationId } }, undefined, {
       shallow: true,
     })
+  }
+
+  async function openConversation(conversationId: Conversation['id']) {
+    const isListed = conversations.some(({ id }) => id === conversationId)
+    if (!isListed) await refetch()
+    setIsOpenModalVisible(false)
+    selectConversation(conversationId)
   }
 
   function closeConversation() {
@@ -74,6 +83,16 @@ export default function Messaging({ userId }: Props): ReactElement {
             .join(' ')}
         >
           <nav className={styles.list} aria-label="Conversations">
+            <div className={styles.toolbar}>
+              <button
+                type="button"
+                className={styles.openButton}
+                onClick={() => setIsOpenModalVisible(true)}
+              >
+                <SquarePen size={20} aria-hidden />
+                Nouvelle conversation
+              </button>
+            </div>
             <ConversationList
               conversations={conversations}
               userId={userId}
@@ -99,6 +118,14 @@ export default function Messaging({ userId }: Props): ReactElement {
             )}
           </div>
         </div>
+      )}
+      {isOpenModalVisible && (
+        <OpenConversationModal
+          userId={userId}
+          conversations={conversations}
+          onOpen={openConversation}
+          onClose={() => setIsOpenModalVisible(false)}
+        />
       )}
     </div>
   )

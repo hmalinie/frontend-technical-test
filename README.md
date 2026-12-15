@@ -6,6 +6,7 @@
 - Open a conversation, kept in the URL so it survives a refresh
 - Read its messages, scrolled to the latest one
 - Send a message (`Enter` to send, `Shift+Enter` for a new line)
+- Start a conversation by picking a user, or reopen the existing one
 - Delete a conversation, after confirmation
 - Loading, error (with retry link) and empty states
 - Desktop: list and conversation side by side. Mobile: one screen at a time
@@ -72,7 +73,7 @@ I'm new to React, so I chose to build data fetching with React's basic building 
 - The loader is only shown on the first load: a refetch keeps the current data on screen.
 - Messages are cached per conversation: reopening a conversation shows it instantly, then updates it.
 - Errors are caught everywhere: the UI shows a retry link, empty input is rejected, and a message can't be sent twice.
-- I modified the mock server middleware (`src/server/middleware/conversations.js`) so that `DELETE /conversation/:id` works.
+- I modified the mock server middleware (`src/server/middleware/conversations.js`) so that `DELETE /conversation/:id` works and `POST /conversations/:id` creates a complete conversation. I also added a few users to `db.json`.
 
 ## Accessibility
 
@@ -81,7 +82,7 @@ After a few attempts, I decided to handle the open conversation like a modal dia
 ### Keyboard
 
 - The whole app can be used with the keyboard: every action is a native `button`, with a visible focus outline.
-- In the conversation list, `↑` and `↓` move to the previous or next conversation, as a shortcut to `Tab`.
+- In the conversation and user lists, `↑` and `↓` move to the previous or next item, as a shortcut to `Tab`.
 - Opening a conversation moves the focus to its close button, so the message field is only two `Tab` away, even with a long list.
 - While a conversation is open, the focus stays inside it, and `Escape` closes it.
 - Closing a conversation brings the focus back to it in the list.
@@ -99,7 +100,6 @@ After a few attempts, I decided to handle the open conversation like a modal dia
 
 ## What could be improved
 
-- Create a new conversation
 - Better handling of server crashes, e.g. automatic retries, which TanStack Query provides out of the box
 - Show a sent message instantly with a "Sending…" status: it currently appears once the messages are reloaded. TanStack Query would also help here
 - Real-time updates of the conversations and messages with a WebSocket server: the interlocutor's new messages currently only appear after a refresh or a reopen

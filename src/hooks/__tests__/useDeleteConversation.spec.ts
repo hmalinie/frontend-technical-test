@@ -1,14 +1,38 @@
 import { act, renderHook } from '@testing-library/react'
 import { useDeleteConversation } from '@/hooks/useDeleteConversation'
+import { removeCachedMessages } from '@/hooks/useMessages'
 import { deleteConversation } from '@/services/conversations'
 
 jest.mock('@/services/conversations', () => ({
   deleteConversation: jest.fn(),
 }))
 
+jest.mock('@/hooks/useMessages', () => ({
+  removeCachedMessages: jest.fn(),
+}))
+
 describe('useDeleteConversation', () => {
   beforeEach(() => {
     jest.mocked(deleteConversation).mockReset()
+    jest.mocked(removeCachedMessages).mockReset()
+  })
+
+  it('should remove the cached messages once the conversation is deleted', async () => {
+    jest.mocked(deleteConversation).mockResolvedValue(undefined)
+    const { result } = renderHook(() => useDeleteConversation())
+
+    await act(() => result.current.deleteConversation(1))
+
+    expect(removeCachedMessages).toHaveBeenCalledWith(1)
+  })
+
+  it('should keep the cached messages when the request fails', async () => {
+    jest.mocked(deleteConversation).mockRejectedValue(new Error('Network error'))
+    const { result } = renderHook(() => useDeleteConversation())
+
+    await act(() => result.current.deleteConversation(1))
+
+    expect(removeCachedMessages).not.toHaveBeenCalled()
   })
 
   it('should delete the conversation', async () => {

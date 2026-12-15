@@ -16,6 +16,10 @@ export function clearMessagesCache() {
   cache.clear()
 }
 
+export function removeCachedMessages(conversationId: Conversation['id']) {
+  cache.delete(conversationId)
+}
+
 export function useMessages(conversationId: Conversation['id']): UseMessagesResult {
   const [data, setData] = useState<Message[]>([])
   const [isLoading, setIsLoading] = useState(true)

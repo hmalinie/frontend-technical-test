@@ -1,7 +1,7 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { useRouter } from 'next/router'
 import Messaging from '@/components/Messaging/Messaging'
-import { deleteConversation, getConversations } from '@/services/conversations'
+import { createConversation, deleteConversation, getConversations } from '@/services/conversations'
 import type { Conversation } from '@/types/conversation'
 
 jest.mock('next/router', () => ({
@@ -10,7 +10,16 @@ jest.mock('next/router', () => ({
 
 jest.mock('@/services/conversations', () => ({
   getConversations: jest.fn(),
+  createConversation: jest.fn(),
   deleteConversation: jest.fn(),
+}))
+
+jest.mock('@/services/users', () => ({
+  getUsers: jest.fn().mockResolvedValue([
+    { id: 1, nickname: 'Thibaut', token: 'xxxx' },
+    { id: 2, nickname: 'Jeremie', token: 'xxxx' },
+    { id: 5, nickname: 'Camille', token: 'xxxx' },
+  ]),
 }))
 
 jest.mock('@/services/messages', () => ({
@@ -37,9 +46,10 @@ const conversations: Conversation[] = [
 ]
 
 function mockQuery(query: Record<string, string>) {
+  const push = jest.fn()
   const replace = jest.fn()
-  jest.mocked(useRouter).mockReturnValue({ query, push: jest.fn(), replace } as never)
-  return { replace }
+  jest.mocked(useRouter).mockReturnValue({ query, push, replace } as never)
+  return { push, replace }
 }
 
 describe('Messaging', () => {
@@ -157,5 +167,40 @@ describe('Messaging', () => {
     expect(screen.getByRole('button', { name: /^Patrick/ })).toHaveFocus()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('should select the existing conversation without reloading the list', async () => {
+    const { push } = mockQuery({})
+    render(<Messaging userId={1} />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Nouvelle conversation' }))
+    jest.mocked(getConversations).mockClear()
+
+    const dialog = screen.getByRole('dialog', { name: 'Nouvelle conversation' })
+    fireEvent.click(await within(dialog).findByRole('button', { name: 'Jeremie' }))
+
+    await waitFor(() => expect(dialog).not.toBeInTheDocument())
+    expect(push).toHaveBeenCalledWith({ query: { conversation: 1 } }, undefined, { shallow: true })
+    expect(getConversations).not.toHaveBeenCalled()
+  })
+
+  it('should create a conversation, reload the list then select it', async () => {
+    const { push } = mockQuery({})
+    jest.mocked(getConversations).mockResolvedValue([])
+    jest.mocked(createConversation).mockResolvedValue({ id: 4 })
+    render(<Messaging userId={1} />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Nouvelle conversation' }))
+    jest
+      .mocked(getConversations)
+      .mockResolvedValue([
+        { ...conversations[0], id: 4, recipientId: 5, recipientNickname: 'Camille' },
+      ])
+
+    const dialog = screen.getByRole('dialog', { name: 'Nouvelle conversation' })
+    fireEvent.click(await within(dialog).findByRole('button', { name: 'Camille' }))
+
+    await waitFor(() => expect(dialog).not.toBeInTheDocument())
+    expect(createConversation).toHaveBeenCalledWith(1, 5)
+    expect(screen.getByRole('button', { name: /^Camille/ })).toBeInTheDocument()
+    expect(push).toHaveBeenCalledWith({ query: { conversation: 4 } }, undefined, { shallow: true })
   })
 })

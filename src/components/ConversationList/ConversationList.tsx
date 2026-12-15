@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import type { KeyboardEvent, ReactElement } from 'react'
+import type { ReactElement } from 'react'
 import type { Conversation } from '@/types/conversation'
 import type { User } from '@/types/user'
+import { handleListArrowKeys } from '@/utils/handleListArrowKeys'
 import ConversationItem from '@/components/ConversationItem/ConversationItem'
 import DeleteConversationModal from '@/components/DeleteConversationModal/DeleteConversationModal'
 import styles from './ConversationList.module.scss'
@@ -52,26 +53,15 @@ export default function ConversationList({
     onDeleted()
   }
 
-  function handleKeyDown(event: KeyboardEvent<HTMLLIElement>, index: number) {
-    const offset = { ArrowDown: 1, ArrowUp: -1 }[event.key]
-    if (!offset) return
-
-    const target = selectButtonRefs.current[index + offset]
-    if (!target) return
-
-    event.preventDefault()
-    target.focus()
-  }
-
   if (conversations.length === 0) {
     return <p className={`${styles.list} ${styles.empty}`}>Aucune conversation.</p>
   }
 
   return (
     <>
-      <ul className={styles.list}>
+      <ul className={styles.list} onKeyDown={handleListArrowKeys}>
         {conversations.map((conversation, index) => (
-          <li key={conversation.id} onKeyDown={(event) => handleKeyDown(event, index)}>
+          <li key={conversation.id}>
             <ConversationItem
               conversation={conversation}
               userId={userId}

@@ -7,40 +7,39 @@ type UseConversationsResult = {
   data: Conversation[]
   isLoading: boolean
   error: Error | null
-  refetch: () => void
+  refetch: () => Promise<void>
 }
 
 export function useConversations(userId: User['id']): UseConversationsResult {
   const [data, setData] = useState<Conversation[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<Error | null>(null)
-  const [reloadKey, setReloadKey] = useState(0)
   const loadedUserId = useRef<User['id'] | null>(null)
+  const latestRequestId = useRef(0)
 
-  useEffect(() => {
-    let ignore = false
+  const load = useCallback(async () => {
+    const requestId = (latestRequestId.current += 1)
     if (loadedUserId.current !== userId) setIsLoading(true)
     setError(null)
 
-    ;(async () => {
-      try {
-        const conversations = await getConversations(userId)
-        if (ignore) return
-        loadedUserId.current = userId
-        setData(conversations)
-      } catch (err) {
-        if (!ignore) setError(err as Error)
-      } finally {
-        if (!ignore) setIsLoading(false)
-      }
-    })()
-
-    return () => {
-      ignore = true
+    try {
+      const conversations = await getConversations(userId)
+      if (requestId !== latestRequestId.current) return
+      loadedUserId.current = userId
+      setData(conversations)
+    } catch (err) {
+      if (requestId === latestRequestId.current) setError(err as Error)
+    } finally {
+      if (requestId === latestRequestId.current) setIsLoading(false)
     }
-  }, [userId, reloadKey])
+  }, [userId])
 
-  const refetch = useCallback(() => setReloadKey((key) => key + 1), [])
+  useEffect(() => {
+    load()
+    return () => {
+      latestRequestId.current += 1
+    }
+  }, [load])
 
-  return { data, isLoading, error, refetch }
+  return { data, isLoading, error, refetch: load }
 }

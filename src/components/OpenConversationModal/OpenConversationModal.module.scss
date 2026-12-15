@@ -1,0 +1,57 @@
+.content {
+  outline: none;
+}
+
+.user {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  text-align: left;
+
+  &:hover:not([aria-disabled='true']) {
+    background: #fffaf7;
+  }
+
+  &[aria-disabled='true'] {
+    cursor: default;
+  }
+
+  &[aria-disabled='true']:not([aria-busy='true']) {
+    opacity: 0.5;
+  }
+}
+
+.nickname {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.loader {
+  flex-shrink: 0;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader {
+    animation-duration: 3s;
+  }
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 0.875rem;
+  color: #d32f2f;
+}

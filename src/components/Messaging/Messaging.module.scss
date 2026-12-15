@@ -26,13 +26,56 @@
     margin: auto;
   }
 
-  &:not(.hasDetail) .detail,
-  &.hasDetail .list {
+  &:not(.hasDetail) .detail {
     display: none;
 
     @include md {
       display: block;
     }
+  }
+
+  &.hasDetail .list {
+    display: none;
+
+    @include md {
+      display: flex;
+    }
+  }
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+
+  @include md {
+    border: solid #eee;
+    border-width: 0 1px;
+  }
+}
+
+.toolbar {
+  flex-shrink: 0;
+  padding: 12px 16px;
+  border-bottom: 1px solid #eee;
+}
+
+.openButton {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 16px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+
+  &:hover {
+    background: #fffaf7;
+  }
+
+  svg {
+    flex-shrink: 0;
+    color: #ec5a13;
   }
 }
 

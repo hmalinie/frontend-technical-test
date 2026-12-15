@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { removeCachedMessages } from '@/hooks/useMessages'
 import { deleteConversation as deleteConversationRequest } from '@/services/conversations'
 import type { Conversation } from '@/types/conversation'
 
@@ -26,6 +27,7 @@ export function useDeleteConversation({
 
     try {
       await deleteConversationRequest(conversationId)
+      removeCachedMessages(conversationId)
       onSuccess?.()
       return true
     } catch (err) {
