@@ -9,6 +9,12 @@ type UseUsersResult = {
   refetch: () => void
 }
 
+let cache: User[] | null = null
+
+export function clearUsersCache() {
+  cache = null
+}
+
 export function useUsers(): UseUsersResult {
   const [data, setData] = useState<User[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -16,6 +22,12 @@ export function useUsers(): UseUsersResult {
   const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
+    if (cache) {
+      setData(cache)
+      setIsLoading(false)
+      return
+    }
+
     let ignore = false
     setIsLoading(true)
     setError(null)
@@ -23,6 +35,7 @@ export function useUsers(): UseUsersResult {
     ;(async () => {
       try {
         const users = await getUsers()
+        cache = users
         if (!ignore) setData(users)
       } catch (err) {
         if (!ignore) setError(err as Error)

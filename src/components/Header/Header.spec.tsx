@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import Header from '@/components/Header/Header'
+import { clearUsersCache } from '@/hooks/useUsers'
 import { getUsers } from '@/services/users'
 
 jest.mock('@/services/users', () => ({
@@ -8,6 +9,7 @@ jest.mock('@/services/users', () => ({
 
 describe('Header', () => {
   beforeEach(() => {
+    clearUsersCache()
     jest.mocked(getUsers).mockResolvedValue([
       { id: 1, nickname: 'Thibaut', token: 'xxxx' },
       { id: 2, nickname: 'Jeremie', token: 'xxxx' },

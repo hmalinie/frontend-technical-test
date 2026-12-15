@@ -73,6 +73,7 @@ I'm new to React, so I chose to build data fetching with React's basic building 
 - Responses arriving after the component moved on (another conversation selected, unmount) are ignored.
 - The loader is only shown on the first load: a refetch keeps the current data on screen.
 - Messages are cached per conversation: reopening a conversation shows it instantly, then updates it.
+- Users are loaded once, then shared between the header and the user list.
 - Errors are caught everywhere: the UI shows a retry link, empty input is rejected, and a message can't be sent twice.
 - I modified the mock server middleware (`src/server/middleware/conversations.js`) so that `DELETE /conversation/:id` works and `POST /conversations/:id` creates a complete conversation. I also added a few users to `db.json`.
 
@@ -87,10 +88,12 @@ After a few attempts, I decided to handle the open conversation like a modal dia
 - Opening a conversation moves the focus to its close button, so the message field is only two `Tab` away, even with a long list.
 - While a conversation is open, the focus stays inside it, and `Escape` closes it.
 - Closing a conversation brings the focus back to it in the list.
+- Modals follow the same rules: the focus moves into them, stays inside, `Escape` closes them, and the focus goes back to where it was. After a deletion, it moves to the next conversation.
 
 ### Screen readers
 
 - The list is a `nav` landmark and the open conversation a `section` named after the interlocutor, so screen reader users can jump between them.
+- Modals use `role="dialog"` with `aria-modal`, and are named after their title.
 - Icon-only buttons have an `aria-label`, and errors use `role="alert"` so they are announced.
 - The selected conversation is marked with `aria-current`.
 
@@ -101,14 +104,14 @@ After a few attempts, I decided to handle the open conversation like a modal dia
 
 ## What could be improved
 
-- Better handling of server crashes, e.g. automatic retries, which TanStack Query provides out of the box
-- Show a sent message instantly with a "Sending…" status: it currently appears once the messages are reloaded. TanStack Query would also help here
+- Better handling of server crashes, e.g. automatic retries
+- Optimistic updates: sending a message, or creating or deleting a conversation, currently reloads the whole list. The local data should be updated first, then synced with the server, with a "Sending…" status and a rollback on error
 - Real-time updates of the conversations and messages with a WebSocket server: the interlocutor's new messages currently only appear after a refresh or a reopen
-- Pagination (lazy loading) of the conversation list
+- Lazy loading of the conversations and messages: load the latest ones first, then the older ones when scrolling
 - Search in conversations and/or messages
 - End-to-end tests
 - Storybook to document the components and their states
 
 ## Use of AI
 
-I used Claude Code as a pair programmer, especially to learn React patterns. I made the design and UX decisions, reviewed and approved every change on every file, wrote parts of the code myself and tested everything manually in the browser. I understand all of the code and can explain any part of it.
+I used Claude Code as a pair programmer, especially to learn React patterns. I made the architecture, design and UX decisions, reviewed and approved every change on every file, wrote parts of the code myself and tested everything manually in the browser. I understand all of the code and can explain any part of it.

@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
-import { useUsers } from '@/hooks/useUsers'
+import { clearUsersCache, useUsers } from '@/hooks/useUsers'
 import { getUsers } from '@/services/users'
 import type { User } from '@/types/user'
 
@@ -13,6 +13,23 @@ const users: User[] = [
 ]
 
 describe('useUsers', () => {
+  beforeEach(() => {
+    jest.mocked(getUsers).mockReset()
+    clearUsersCache()
+  })
+
+  it('should return the cached users without loading nor requesting them again', async () => {
+    jest.mocked(getUsers).mockResolvedValue(users)
+    const first = renderHook(() => useUsers())
+    await waitFor(() => expect(first.result.current.data).toEqual(users))
+
+    const { result } = renderHook(() => useUsers())
+
+    expect(result.current.isLoading).toBe(false)
+    expect(result.current.data).toEqual(users)
+    expect(getUsers).toHaveBeenCalledTimes(1)
+  })
+
   it('should be loading then return the users', async () => {
     jest.mocked(getUsers).mockResolvedValue(users)
     const { result } = renderHook(() => useUsers())

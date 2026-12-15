@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import OpenConversationModal from '@/components/OpenConversationModal/OpenConversationModal'
+import { clearUsersCache } from '@/hooks/useUsers'
 import { createConversation } from '@/services/conversations'
 import { getUsers } from '@/services/users'
 import type { Conversation } from '@/types/conversation'
@@ -47,6 +48,7 @@ function renderModal() {
 describe('OpenConversationModal', () => {
   beforeEach(() => {
     jest.resetAllMocks()
+    clearUsersCache()
     jest.mocked(getUsers).mockResolvedValue(users)
   })
 
