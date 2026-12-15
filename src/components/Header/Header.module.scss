@@ -1,7 +1,29 @@
 .header {
   height: 60px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
   border-bottom: 1px solid #ccc;
+}
+
+.content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  width: calc(100% - 32px);
+  height: 100%;
+  max-width: 1024px;
+  margin: auto;
+
+  img {
+    flex-shrink: 0;
+  }
+}
+
+.userSelect {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  cursor: pointer;
 }

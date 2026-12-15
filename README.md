@@ -8,6 +8,7 @@
 - Send a message (`Enter` to send, `Shift+Enter` for a new line)
 - Start a conversation by picking a user, or reopen the existing one
 - Delete a conversation, after confirmation
+- Switch the logged user from the header to see both sides of a conversation (demo purpose, kept in the URL)
 - Loading, error (with retry link) and empty states
 - Desktop: list and conversation side by side. Mobile: one screen at a time
 - Keyboard navigation and screen reader support

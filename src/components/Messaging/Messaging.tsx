@@ -7,6 +7,7 @@ import type { User } from '@/types/user'
 import styles from './Messaging.module.scss'
 import { useConversations } from '@/hooks/useConversations'
 import type { Conversation } from '@/types/conversation'
+import { parseId } from '@/utils/parseId'
 import ConversationList from '@/components/ConversationList/ConversationList'
 import ConversationDetail from '@/components/ConversationDetail/ConversationDetail'
 import OpenConversationModal from '@/components/OpenConversationModal/OpenConversationModal'
@@ -15,13 +16,6 @@ import ErrorMessage from '@/components/ErrorMessage/ErrorMessage'
 
 type Props = {
   userId: User['id']
-}
-
-function parseConversationId(param: string | string[] | undefined): Conversation['id'] | null {
-  if (typeof param !== 'string' || !/^\d+$/.test(param)) {
-    return null
-  }
-  return Number(param)
 }
 
 function omitConversation(query: ParsedUrlQuery): ParsedUrlQuery {
@@ -34,7 +28,7 @@ export default function Messaging({ userId }: Props): ReactElement {
   const { data: conversations, isLoading, error, refetch } = useConversations(userId)
   const [isOpenModalVisible, setIsOpenModalVisible] = useState(false)
   const router = useRouter()
-  const selectedConversationId = parseConversationId(router.query.conversation)
+  const selectedConversationId = parseId(router.query.conversation)
 
   const selectedConversation = conversations.find(
     (conversation) => conversation.id === selectedConversationId,
